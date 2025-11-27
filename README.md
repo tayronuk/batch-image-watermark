@@ -39,6 +39,7 @@ Tayronuk-Image-Tool/
 ├── main.py            # Core automation logic
 ├── requirements.txt   # Dependencies
 └── README.md          # Documentation
+```
 
 ## 🚧 Roadmap & Improvements
 
@@ -49,4 +50,6 @@ This project is currently in its core version (MVP). Feel free to fork this repo
 * [ ] **Font Selection:** Allow users to choose their own `.ttf` font files.
 * [ ] **Format Support:** Add support for `.webp` and `.bmp` files.
 
+
+<div align="center"> <sub>Built with ❤️ by Tayronuk</sub> </div>
 **Pull Requests are welcome!**
