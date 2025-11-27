@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ Tayronuk Image Tool
+# ⚡ tayronuk Image Tool
 ### High-Performance Watermark Automation Utility
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?style=for-the-badge&logo=python&logoColor=white)
@@ -13,7 +13,7 @@
   Built for content creators who value speed and consistency.
 </p>
 
-[Report Bug](https://github.com/tayronuk/Tayronuk-Image-Tool/issues) • [Request Feature](https://github.com/tayronuk/Tayronuk-Image-Tool/issues)
+[Report Bug](https://github.com/tayronuk/tayronuk-Image-Tool/issues) • [Request Feature](https://github.com/tayronuk/tayronuk-Image-Tool/issues)
 
 </div>
 
@@ -21,7 +21,7 @@
 
 ## 🚀 Overview
 
-**Tayronuk Image Tool** eliminates the tedious task of editing photos one by one. Whether you have 10 or 1000 images, this script processes them instantly, adding a professional "TAYRONUK" watermark and optimizing them for web use.
+**tayronuk Image Tool** eliminates the tedious task of editing photos one by one. Whether you have 10 or 1000 images, this script processes them instantly, adding a professional "tayronuk" watermark and optimizing them for web use.
 
 ## ✨ Key Features
 
@@ -33,7 +33,7 @@
 ## 📂 Project Structure
 
 ```bash
-Tayronuk-Image-Tool/
+tayronuk-Image-Tool/
 ├── input/             # Drop your raw images here
 ├── output/            # Processed images appear here
 ├── main.py            # Core automation logic
@@ -51,5 +51,6 @@ This project is currently in its core version (MVP). Feel free to fork this repo
 * [ ] **Format Support:** Add support for `.webp` and `.bmp` files.
 
 
-<div align="center"> <sub>Built with ❤️ by Tayronuk</sub> </div>
+<div align="center"> <sub>Built with ❤️ by tayronuk</sub> </div>
+
 
