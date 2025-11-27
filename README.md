@@ -52,4 +52,4 @@ This project is currently in its core version (MVP). Feel free to fork this repo
 
 
 <div align="center"> <sub>Built with ❤️ by Tayronuk</sub> </div>
-**Pull Requests are welcome!**
+
