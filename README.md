@@ -41,6 +41,37 @@ tayronuk-Image-Tool/
 └── README.md          # Documentation
 ```
 
+## 🛠️ Installation & Usage
+
+1.  **Clone the repository and install the dependency**
+    ```bash
+    git clone https://github.com/tayronuk/tayronuk-Image-Tool.git
+    cd tayronuk-Image-Tool
+    pip install -r requirements.txt
+    ```
+
+2.  **Run the script once** to create the `input/` folder:
+    ```bash
+    python main.py
+    ```
+
+3.  **Put your `.jpg`, `.jpeg` or `.png` images in `input/`** and run it again:
+    ```bash
+    python main.py
+    ```
+    Watermarked copies are saved to `output/` as `Tayronuk_<original name>` (JPEG).
+
+## ⚙️ Configuration
+
+Edit the constants at the top of `main.py`:
+
+| Constant | Default | What it does |
+|---|---|---|
+| `WATERMARK_TEXT` | `"tayronuk"` | Text drawn on every image |
+| `INPUT_FOLDER` / `OUTPUT_FOLDER` | `input` / `output` | Source and destination folders |
+
+The script uses `arial.ttf` when it is available and falls back to Pillow's default font.
+
 ## 🚧 Roadmap & Improvements
 
 This project is currently in its core version (MVP). Feel free to fork this repository and improve it! Here are some ideas:
