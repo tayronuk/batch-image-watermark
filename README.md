@@ -1,5 +1,7 @@
 # Batch Image Watermark
 
+[Türkçe](README.tr.md)
+
 [![tests](https://github.com/tayronuk/batch-image-watermark/actions/workflows/tests.yml/badge.svg)](https://github.com/tayronuk/batch-image-watermark/actions/workflows/tests.yml)
 
 Puts a text watermark on every image in a folder. Runs on your own computer, so the photos don't get uploaded anywhere.
