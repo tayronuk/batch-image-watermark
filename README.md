@@ -1,26 +1,32 @@
-# Tayronuk Image Tool
+# Batch Image Watermark
 
-A Python script that adds a text watermark to every image in a folder. The text goes in the bottom right corner and its size depends on the width of the image.
+[![tests](https://github.com/tayronuk/batch-image-watermark/actions/workflows/tests.yml/badge.svg)](https://github.com/tayronuk/batch-image-watermark/actions/workflows/tests.yml)
+
+Puts a text watermark on every image in a folder. Runs on your own computer, so the photos don't get uploaded anywhere.
+
+![Before and after](docs/before-after.png)
 
 ## Usage
 
+You need Python 3.9 or newer.
+
 ```bash
-git clone https://github.com/tayronuk/tayronuk-Image-Tool.git
-cd tayronuk-Image-Tool
+git clone https://github.com/tayronuk/batch-image-watermark.git
+cd batch-image-watermark
 pip install -r requirements.txt
-python main.py
+python main.py photos watermarked --text "your name"
 ```
 
-The first run creates an `input` folder. Put your jpg or png images in it and run the script again. The results are saved to `output` as `Tayronuk_<original name>`. The originals don't change.
+`photos` is the folder with your images and `watermarked` is where the results go. The originals are not changed.
 
-## Settings
+## Options
 
-These are at the top of `main.py`:
-
-| Name | Default | What it is |
+| Option | Default | What it does |
 |---|---|---|
-| `WATERMARK_TEXT` | `tayronuk` | The text on the image |
-| `OPACITY` | `180` | 0 is invisible, 255 is solid |
-| `INPUT_FOLDER`, `OUTPUT_FOLDER` | `input`, `output` | Folders to use |
+| `--text` | | The watermark text (required) |
+| `--position` | `bottom-right` | `bottom-left`, `top-right`, `top-left` or `center` |
+| `--opacity` | `70` | From 1 to 100 |
+| `--size` | `6` | Text size as a percentage of the image width |
+| `--font` | Arial | Path to a .ttf or .otf file |
 
-The output is always JPEG data, so transparent parts of a PNG are lost.
+It reads jpg, png and webp. Transparent PNGs stay transparent, and phone photos keep the right rotation. Running it again replaces older results with the same name.

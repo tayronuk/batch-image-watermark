@@ -1,57 +1,99 @@
-import os
-from PIL import Image, ImageDraw, ImageFont
+"""Add a text watermark to every image in a folder."""
+import argparse
+import sys
+from pathlib import Path
 
-INPUT_FOLDER = "input"
-OUTPUT_FOLDER = "output"
-WATERMARK_TEXT = "tayronuk"
-OPACITY = 180 
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-def add_watermark(image_path, output_path, text):
-    try:
-        with Image.open(image_path).convert("RGBA") as base_image:
-            txt_layer = Image.new("RGBA", base_image.size, (255, 255, 255, 0))
-            draw = ImageDraw.Draw(txt_layer)
-            
-            font_size = int(base_image.width / 15)
-            try:
-                font = ImageFont.truetype("arial.ttf", font_size)
-            except IOError:
-                font = ImageFont.load_default()
+TYPES = {".jpg", ".jpeg", ".png", ".webp"}
+POSITIONS = ("bottom-right", "bottom-left", "top-right", "top-left", "center")
 
-            text_bbox = draw.textbbox((0, 0), text, font=font)
-            text_width = text_bbox[2] - text_bbox[0]
-            text_height = text_bbox[3] - text_bbox[1]
 
-            x = base_image.width - text_width - 30
-            y = base_image.height - text_height - 30
+def load_font(size, path=None):
+    if path:
+        return ImageFont.truetype(path, size)
+    for name in ("arial.ttf", "DejaVuSans.ttf", "Helvetica.ttc"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size)
 
-            draw.text((x, y), text, font=font, fill=(255, 255, 255, OPACITY))
 
-            watermarked = Image.alpha_composite(base_image, txt_layer)
-            watermarked.convert("RGB").save(output_path, "JPEG")
-            print(f"[OK] {image_path} -> {output_path}")
+def place(position, image_size, text_size, margin):
+    width, height = image_size
+    text_width, text_height = text_size
+    if position == "center":
+        return (width - text_width) // 2, (height - text_height) // 2
+    x = margin if "left" in position else width - text_width - margin
+    y = margin if "top" in position else height - text_height - margin
+    return x, y
 
-    except Exception as e:
-        print(f"[ERROR] {image_path}: {e}")
 
-def main():
-    if not os.path.exists(INPUT_FOLDER):
-        os.makedirs(INPUT_FOLDER)
-        return
-    
-    if not os.path.exists(OUTPUT_FOLDER):
-        os.makedirs(OUTPUT_FOLDER)
+def watermark(image, text, position="bottom-right", opacity=70, size=6, font_path=None):
+    """size is the text height as a percentage of the image width."""
+    base = ImageOps.exif_transpose(image).convert("RGBA")
+    font = load_font(max(10, base.width * size // 100), font_path)
+    layer = Image.new("RGBA", base.size, (255, 255, 255, 0))
+    draw = ImageDraw.Draw(layer)
+    left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+    x, y = place(position, base.size, (right - left, bottom - top), base.width // 40)
+    alpha = 255 * opacity // 100
+    # A thin dark edge keeps the text readable on light photos.
+    draw.text((x - left, y - top), text, font=font, fill=(255, 255, 255, alpha),
+              stroke_width=max(1, font.size // 30), stroke_fill=(0, 0, 0, alpha // 2))
+    return Image.alpha_composite(base, layer)
 
-    files = os.listdir(INPUT_FOLDER)
-    if not files:
-        print("Input folder empty!")
-        return
 
-    for filename in files:
-        if filename.lower().endswith(('.png', '.jpg', '.jpeg')):
-            input_path = os.path.join(INPUT_FOLDER, filename)
-            output_path = os.path.join(OUTPUT_FOLDER, f"Tayronuk_{filename}")
-            add_watermark(input_path, output_path, WATERMARK_TEXT)
+def process(source, target, text, **options):
+    with Image.open(source) as image:
+        exif = image.getexif()
+        exif.pop(0x0112, None)  # the rotation is already applied
+        result = watermark(image, text, **options)
+    if source.suffix.lower() in {".jpg", ".jpeg"}:
+        result.convert("RGB").save(target, quality=95, exif=exif)
+    else:
+        result.save(target)
+
+
+def percent(value):
+    number = int(value)
+    if not 1 <= number <= 100:
+        raise argparse.ArgumentTypeError("use a number from 1 to 100")
+    return number
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path, help="folder with your images")
+    parser.add_argument("output", type=Path, help="folder for the results")
+    parser.add_argument("--text", required=True, help="the watermark text")
+    parser.add_argument("--position", choices=POSITIONS, default="bottom-right")
+    parser.add_argument("--opacity", type=percent, default=70, help="1 to 100 (default 70)")
+    parser.add_argument("--size", type=percent, default=6,
+                        help="text size as a percentage of the image width (default 6)")
+    parser.add_argument("--font", help="path to a .ttf or .otf file")
+    args = parser.parse_args(argv)
+
+    if not args.input.is_dir():
+        parser.error(f"folder not found: {args.input}")
+    if args.input.resolve() == args.output.resolve():
+        parser.error("input and output must be different folders")
+
+    images = sorted(p for p in args.input.iterdir() if p.suffix.lower() in TYPES)
+    args.output.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for path in images:
+        try:
+            process(path, args.output / path.name, args.text, position=args.position,
+                    opacity=args.opacity, size=args.size, font_path=args.font)
+            print(path.name)
+        except OSError as error:
+            failed += 1
+            print(f"failed {path.name}: {error}", file=sys.stderr)
+    print(f"{len(images) - failed} of {len(images)} images done")
+    return 1 if failed else 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
